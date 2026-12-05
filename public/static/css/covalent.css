@@ -351,6 +351,9 @@ button.chip, label.chip { cursor: pointer; min-height: var(--tap); }
 .empty { text-align: center; padding: var(--s10) var(--s4); }
 .empty .icon { width: 40px; height: 40px; color: var(--c-ink-3); margin-bottom: var(--s3); }
 .code-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: .08em; background: var(--c-reward-soft); color: var(--c-reward-ink); padding: 4px 10px; border-radius: 10px; }
+.demo-switch { display: flex; align-items: center; justify-content: center; gap: var(--s3); flex-wrap: wrap; background: var(--c-warn-soft); color: var(--c-ink); font-size: var(--fs-xs); padding: 6px 12px; }
+.demo-switch form { margin: 0; }
+.demo-switch button { border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; border-radius: var(--r-pill); padding: 4px 12px; cursor: pointer; }
 .demo-banner { background: var(--c-warn-soft); color: var(--c-ink); font-size: var(--fs-xs); text-align: center; padding: 6px 12px; font-weight: 600; }
 .chat-layout { display: block; }
 .chat-list-pane { display: none; }
