@@ -1,0 +1,20 @@
+{% extends "onboarding/_layout.html" %}
+{% block title %}Real-life fit{% endblock %}
+{% block heading %}Real-life fit{% endblock %}
+{% block body %}
+<p class="muted" style="margin: var(--s4) 0 var(--s2)">A few quick questions so matches fit your actual life. Skip any you like.</p>
+<form method="post" class="stack-lg">
+  {{ ui.csrf() }}
+  <section class="stack"><h3>Open to moving cities?</h3>{{ ui.segmented('relocate', [('no','No'),('maybe','Maybe'),('yes','Yes')], me.relocate or 'maybe') }}</section>
+  <section class="stack"><h3>When are you usually free?</h3><p class="hint">Helps with shift work. Pick all that apply.</p>
+    <div class="chips">{% for a in avail %}{{ ui.chip_input('checkbox', 'availability', a, a, a in (me.availability or [])) }}{% endfor %}</div></section>
+  <section class="stack"><h3>Languages you speak</h3>
+    <div class="chips">{% for l in langs %}{{ ui.chip_input('checkbox', 'languages', l, l, l in (me.languages or ['English'])) }}{% endfor %}</div></section>
+  <section class="stack"><h3>Family involvement</h3>{{ ui.segmented('family', [('not_yet','Not yet'),('later','Later on'),('early','Early')], me.family or 'later') }}</section>
+  <section class="stack"><h3>Habits</h3>
+    <div class="chips">{% for x in life %}{{ ui.chip_input('checkbox', 'lifestyle', x, x, x in (me.lifestyle or [])) }}{% endfor %}</div></section>
+  <section class="stack"><h3>Dealbreakers</h3><p class="hint">Strict filters. Fewer dealbreakers means more people to meet.</p>
+    <div class="chips">{% for x in dealbreakers %}{{ ui.chip_input('checkbox', 'dealbreakers', x, x, x in (me.dealbreakers or [])) }}{% endfor %}</div></section>
+  <div class="cta-bar"><button class="btn btn-primary btn-block" type="submit">{{ 'Save' if me.onboarded else 'Continue' }}</button></div>
+</form>
+{% endblock %}

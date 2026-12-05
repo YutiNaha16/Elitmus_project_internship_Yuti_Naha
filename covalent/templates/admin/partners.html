@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% set active = 'partners' %}
+{% block title %}Partners and perks{% endblock %}
+{% block content %}
+<div class="admin-head"><div><h1>Partners and perks</h1><p class="muted">Partners see only redemption counts. No member data leaves Covalent.</p></div></div>
+<div class="kpis">
+  <div class="kpi"><div class="v">{{ month_codes }}</div><div class="l">Codes issued this month</div></div>
+  <div class="kpi"><div class="v">{{ perks|selectattr('status','equalto','live')|list|length }}</div><div class="l">Live perks</div></div>
+  <div class="kpi"><div class="v">{{ perks|selectattr('requires_date')|list|length }}</div><div class="l">Perks that need a confirmed date</div></div>
+  <div class="kpi"><div class="v">{{ perks|selectattr('status','equalto','review')|list|length }}</div><div class="l">Waiting for venue safety review</div></div>
+</div>
+<table class="table">
+  <thead><tr><th>Partner</th><th>Offer</th><th>Rules</th><th>Issued</th><th>Redeemed</th><th>Rate</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for p in perks %}
+    <tr>
+      <td><b>{{ p.partner }}</b><br><span class="hint">{{ p.category|capitalize }}</span></td>
+      <td>{{ p.title }}</td>
+      <td class="small">{{ 'Plus only' if p.plus_only else 'All members' }}{{ ' · after date plan' if p.requires_date }} · {{ p.monthly_cap }}/month</td>
+      <td>{{ stats[p.id].issued }}</td><td>{{ stats[p.id].redeemed }}</td><td>{{ stats[p.id].rate }}</td>
+      <td><form method="post" action="{{ url_for('admin.partner_status', pid=p.id) }}" class="row" style="gap:6px">{{ ui.csrf() }}
+        <select class="select" name="status" style="min-height:36px; padding:4px 8px; width:auto" aria-label="Status for {{ p.partner }}">
+          {% for s in ['live','review','draft'] %}<option value="{{ s }}" {% if p.status == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-secondary" type="submit">Set</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="split" style="margin-top: var(--s5)">
+  <section class="card stack"><h2>Rules every campaign follows</h2>
+    <ul class="check-list">
+      <li>{{ ui.icon('check') }}<span>Only verified members can claim codes</span></li>
+      <li>{{ ui.icon('check') }}<span>Dining and ride perks unlock only after both people accept a date plan</span></li>
+      <li>{{ ui.icon('check') }}<span>Monthly cap per member; codes are random and single-use</span></li>
+      <li>{{ ui.icon('check') }}<span>Always labelled “Partner offer”; never affects matching</span></li>
+    </ul></section>
+  <section class="card stack"><h2>Venue safety checklist</h2>
+    <ul class="check-list">
+      <li>{{ ui.icon('check') }}<span>Public, busy at date times</span></li>
+      <li>{{ ui.icon('check') }}<span>Well lit and near transit</span></li>
+      <li>{{ ui.icon('check') }}<span>Staff trained to help a guest who asks for support</span></li>
+      <li><span style="color: var(--c-warn)">{{ ui.icon('alert') }}</span><span>Removed after 2 verified safety complaints</span></li>
+    </ul></section>
+</div>
+{% endblock %}

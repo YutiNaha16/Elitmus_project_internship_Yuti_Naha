@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}eLitmus sign-in (simulated){% endblock %}
+{% block app_class %}no-sidebar{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<p class="demo-banner" style="border-radius: 12px; margin-top: var(--s4)">Simulated eLitmus sign-in for the demo. In production this page is on elitmus.com.</p>
+<div class="card stack-lg" style="margin-top: var(--s4)">
+  <div class="row"><span class="avatar" style="--avatar:#24418C">e</span><div><h2>Sign in to eLitmus</h2><div class="hint">to continue to Covalent</div></div></div>
+  <form method="post" class="stack" action="{{ url_for('auth.idp_authorize') }}">
+    {{ ui.csrf() }}<input type="hidden" name="state" value="{{ state }}">
+    <label class="field"><span class="label">eLitmus ID</span><input class="input" name="elitmus_id" required autocomplete="username" placeholder="e.g. E2200101"></label>
+    <label class="field"><span class="label">Password</span><input class="input" type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+  </form>
+</div>
+
+<div class="section-title">Demo accounts (password: covalent-demo)</div>
+<div class="list">
+  {% for d in demo %}
+  <form method="post" action="{{ url_for('auth.idp_authorize') }}" class="list-item">
+    {{ ui.csrf() }}<input type="hidden" name="state" value="{{ state }}">
+    <input type="hidden" name="elitmus_id" value="{{ d.id }}"><input type="hidden" name="password" value="covalent-demo">
+    <span class="grow"><span class="label">{{ d.name }}</span> <span class="hint">{{ d.id }}</span><br><span class="desc">{{ d.note }}</span></span>
+    <button class="btn btn-secondary btn-sm" type="submit">Use</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}You{% endblock %}
+{% block appbar %}{{ ui.appbar('You') }}{% endblock %}
+{% block content %}
+<div class="card row">
+  {{ ui.avatar(me, 'avatar-lg') }}
+  <div class="grow">
+    <h2>{{ me.name }}, {{ me.age }}</h2>
+    <div class="hint">{{ me.area }}, {{ me.city }} · {{ me.intent_label }}</div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('discover.profile', uid=me.id) }}" style="padding-left:0">See your profile</a>
+  </div>
+  {% if me.is_plus %}<span class="tag tag-reward">{{ ui.icon('star','icon-sm') }}Plus</span>{% endif %}
+</div>
+<div class="card stack" style="margin-top: var(--s3)">
+  <div class="row-between"><b class="small">Your verification</b>{% if not me.work_verified %}<a class="small" href="{{ url_for('account.work_email') }}">Add work email</a>{% endif %}</div>
+  {{ ui.bond(me.verification_steps) }}
+</div>
+
+<div class="section-title">Your status</div>
+<div class="list">
+  {{ ui.toggle_row('open_this_week', 'Open to meet this week', 'Shown on your profile and boosts you in picks.', me.open_this_week, 'calendar') }}
+  {{ ui.toggle_row('snoozed', 'Snooze my profile', 'Hide yourself without losing matches.', me.snoozed, 'pause') }}
+  <form method="post" action="{{ url_for('account.status') }}" class="switch-row" style="flex-wrap: wrap">
+    {{ ui.csrf() }}<input type="hidden" name="field" value="moving_city">
+    <span style="color: var(--c-primary)">{{ ui.icon('plane') }}</span>
+    <label class="grow" for="moving"><span style="font-weight:600; display:block">Moving soon {% if not me.is_plus %}<span class="tag tag-reward">Plus</span>{% endif %}</span><span class="hint">{{ 'Also matching in ' ~ me.moving_city if me.moving_city else 'Match in your next city before you move' }}</span></label>
+    <div class="row" style="width: 100%; padding-left: 34px">
+      <select class="select grow" id="moving" name="city" style="min-height: var(--tap)"><option value="">Off</option>{% for c in cities %}<option {% if me.moving_city == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+      <button class="btn btn-sm btn-secondary" type="submit">Save</button>
+    </div>
+  </form>
+</div>
+
+<div class="section-title">Profile</div>
+<div class="list">
+  {{ ui.list_link('spark', 'What you\'re looking for', me.intent_label, href=url_for('onboarding.intent')) }}
+  {{ ui.list_link('users', 'About you and prompts', me.job_title or 'Add details', href=url_for('onboarding.basics')) }}
+  {{ ui.list_link('filter', 'Real-life fit and dealbreakers', (me.dealbreakers|join(', ')) or 'No dealbreakers', href=url_for('onboarding.values')) }}
+</div>
+
+<div class="section-title">Safety and privacy</div>
+<div class="list">
+  {{ ui.list_link('building', 'Privacy settings', ('Hidden from colleagues' if me.hide_colleagues else 'Colleagues can see you') ~ ' · ' ~ {'me':'You message first','either':'Either messages first','them':'They message first'}[me.messages_first], href=url_for('onboarding.privacy'), tone='safety') }}
+  {{ ui.list_link('lock', 'Privacy and your data', 'See, export or delete', href=url_for('account.privacy'), tone='safety') }}
+</div>
+<div class="card stack" style="margin-top: var(--s3)">
+  <b class="small">Trusted contacts</b>
+  {% for c in contacts %}
+  <form method="post" action="{{ url_for('account.contacts') }}" class="row-between">{{ ui.csrf() }}<input type="hidden" name="remove" value="{{ c.id }}">
+    <span class="small">{{ c.name }}{% if c.relation %} <span class="hint">· {{ c.relation }}</span>{% endif %}</span><button class="btn btn-ghost btn-sm" type="submit" aria-label="Remove {{ c.name }}">Remove</button></form>
+  {% endfor %}
+  <form method="post" action="{{ url_for('account.contacts') }}" class="row">{{ ui.csrf() }}
+    <input class="input grow" name="name" maxlength="60" placeholder="Add a name" aria-label="Contact name"><button class="btn btn-sm btn-secondary" type="submit">Add</button></form>
+  <p class="hint">Used for Share My Date and check-in alerts.</p>
+</div>
+
+<div class="section-title">Account</div>
+<div class="list">
+  {% if sub %}
+  <form method="post" action="{{ url_for('perks.cancel') }}" class="list-item" data-confirm="Turn off auto-renew? You keep Plus until the end of this period.">{{ ui.csrf() }}
+    <span style="color: var(--c-reward)">{{ ui.icon('star') }}</span>
+    <span class="grow"><span class="label">Subscription</span><br><span class="desc">{{ sub.product|capitalize }} · renews {{ sub.renews_at|ist('%d %b') }}</span></span>
+    <button class="btn btn-sm btn-secondary" type="submit">Cancel renewal</button></form>
+  {% else %}
+  {{ ui.list_link('star', 'Covalent Plus', ('Active until ' ~ me.plus_until|ist('%d %b') ~ ' · no auto-renew') if me.is_plus else '₹249 a month or ₹49 for a weekend', href=url_for('perks.plus'), tone='reward') }}
+  {% endif %}
+  {{ ui.list_link('ticket', 'Events and clubs', 'Verified meetups in ' ~ me.city, href=url_for('perks.events')) }}
+</div>
+<div class="row" style="justify-content:center; gap: var(--s4); margin-top: var(--s5); flex-wrap: wrap">
+  <form method="post" action="{{ url_for('auth.logout') }}">{{ ui.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
+  <form method="post" action="{{ url_for('account.logout_everywhere') }}">{{ ui.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Sign out on all devices</button></form>
+</div>
+{% endblock %}
+{% block nav %}{{ ui.nav('me', unread_count) }}{% endblock %}

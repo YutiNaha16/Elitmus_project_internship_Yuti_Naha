@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Plan a date{% endblock %}
+{% block appbar %}{{ ui.appbar('Plan a date with ' ~ other.name, back=url_for('chat.thread', mid=m.id)) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<form method="post" class="stack-lg">
+  {{ ui.csrf() }}
+  <section class="stack">
+    <h3>Day</h3>
+    <div class="chips">{% for d in days %}{{ ui.chip_input('radio', 'day', d.isoformat(), d.strftime('%a %d %b').replace(' 0', ' '), loop.index == 3) }}{% endfor %}</div>
+    <h3>Time</h3>
+    <div class="chips">{% for v, l in slots.items() %}{{ ui.chip_input('radio', 'slot', v, l, v == '17:00') }}{% endfor %}</div>
+  </section>
+  <section class="stack">
+    <div class="row-between"><h3>Where</h3><span class="hint">Public places only</span></div>
+    {% for v in venues %}
+      {% call ui.choice('venue', v.id, v.name, v.area ~ ' · ' ~ v.notes, loop.first) %}
+        {% if v.perk %}<br><span class="tag tag-reward" style="margin-top:6px">{{ ui.icon('gift','icon-sm') }}{{ v.perk.title }}{% if v.perk.plus_only %} · Plus{% endif %}</span>{% endif %}
+      {% endcall %}
+    {% endfor %}
+    {% call ui.choice('venue', 'other', 'Somewhere else', 'Type any public place') %}{% endcall %}
+    <label class="field"><span class="sr-only">Other place</span><input class="input" name="venue_text" maxlength="120" placeholder="e.g. a café or park"></label>
+    <p class="hint">Partner offers are labelled. They never change who you see.</p>
+  </section>
+  {{ ui.notice('safety', 'After you send this', other.name ~ ' accepts or declines. Once accepted, you can share the plan with a friend and turn on a check-in timer.', 'shield') }}
+  <div class="cta-bar"><button class="btn btn-primary btn-block" type="submit">{{ ui.icon('send') }}Send date plan</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Covalent Plus{% endblock %}
+{% block appbar %}{{ ui.appbar('Covalent Plus', back=url_for('account.me')) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+{% if me.is_plus %}{{ ui.notice('info', 'Plus is active', 'Until ' ~ (me.plus_until|ist('%d %b %Y')) ~ ('. Auto-renew is on.' if sub else '. It won’t renew.'), 'star') }}{% endif %}
+<p class="muted" style="margin-top: var(--s3)">Safety tools are always free. Plus is for more reach and more control.</p>
+<ul class="check-list card" style="margin: var(--s4) 0">
+  <li>{{ ui.icon('check') }}<span><b>See everyone who likes you</b></span></li>
+  <li>{{ ui.icon('check') }}<span><b>10 picks a day</b> instead of 7</span></li>
+  <li>{{ ui.icon('check') }}<span><b>Moving soon</b>: match in your next city before you move</span></li>
+  <li>{{ ui.icon('check') }}<span><b>Incognito</b> and unlimited match extensions</span></li>
+  <li>{{ ui.icon('check') }}<span><b>Plus perks</b>: movie, activity and café offers</span></li>
+</ul>
+<form method="post" action="{{ url_for('perks.checkout') }}">
+  {{ ui.csrf() }}
+  <fieldset style="border:0;padding:0;margin:0" class="stack">
+    <legend class="section-title" style="margin-top:0">Choose a plan</legend>
+    {% for key in ['weekend','monthly','quarterly'] %}{% set pr = products[key] %}
+    <label class="plan"><input type="radio" name="plan" value="{{ key }}" {% if key == 'monthly' %}checked{% endif %}>
+      <div class="row-between"><div><b>{{ pr.label }}</b>{% if key == 'monthly' %} <span class="tag tag-reward">Most picked</span>{% endif %}<div class="hint">{{ pr.desc }}</div></div><div class="price">₹{{ pr.amount }}</div></div></label>
+    {% endfor %}
+  </fieldset>
+  <div class="cta-bar stack">
+    <button class="btn btn-reward btn-block" type="submit">Continue to payment</button>
+    <p class="hint center">You'll see the renewal date before paying. Cancel in one tap from You › Subscription.</p>
+  </div>
+</form>
+{% endblock %}

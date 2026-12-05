@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block appbar %}{{ ui.appbar(p.name ~ ', ' ~ p.age, sub=band, back=request.referrer if request.referrer and request.host in request.referrer else url_for('discover.today')) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="stack-lg">
+  {{ ui.photo(p, viewer=me, blurred=blurred, caption=(p.job_title or '') ~ (' · ' ~ p.company_type if p.company_type else '')) }}
+  <section class="card stack">
+    <div class="row-between"><h3>Verified by Covalent</h3><span class="tag tag-intent">{{ p.intent_label }}</span></div>
+    {{ ui.bond(p.verification_steps) }}
+    <p class="hint">eLitmus confirmed {{ p.name }}'s identity, age and graduation batch ({{ p.batch }}).{% if p.work_verified %} A work email confirms where they work.{% endif %}</p>
+  </section>
+  {% if p.id != me.id %}{{ ui.why(reasons, p.name) }}{% endif %}
+  {% for pr in p.prompts %}<div class="prompt"><div class="q">{{ pr.q }}</div><div class="a">{{ pr.a }}</div></div>{% endfor %}
+  <section class="card stack">
+    <h3>Basics</h3>
+    <div class="chips">
+      <span class="chip">{{ ui.icon('pin','icon-sm') }}{{ p.city }}</span>
+      {% for a in p.availability %}<span class="chip">{{ ui.icon('calendar','icon-sm') }}Free {{ a|lower }}</span>{% endfor %}
+      {% if p.relocate == 'yes' %}<span class="chip">{{ ui.icon('plane','icon-sm') }}Open to moving</span>{% endif %}
+      {% if p.open_this_week %}<span class="chip">{{ ui.icon('spark','icon-sm') }}Open to meet this week</span>{% endif %}
+      {% for l in p.lifestyle %}<span class="chip">{{ l }}</span>{% endfor %}
+    </div>
+    <p class="small muted">Speaks {{ p.languages|join(', ') }}</p>
+  </section>
+  {% if p.id != me.id %}
+  <div class="row" style="justify-content:center; gap: var(--s4)">
+    <form method="post" action="{{ url_for('discover.block', uid=p.id) }}" data-confirm="Block {{ p.name }}? They won't be able to see or contact you.">{{ ui.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">{{ ui.icon('x','icon-sm') }}Block</button></form>
+    <button class="btn btn-ghost btn-sm" type="button" data-open-sheet="report-sheet" style="color: var(--c-danger)">{{ ui.icon('flag','icon-sm') }}Report</button>
+  </div>
+  {% endif %}
+</div>
+{% if p.id != me.id and not matched %}
+<div class="cta-bar pick-actions">
+  <form method="post" action="{{ url_for('discover.pass_', uid=p.id) }}">{{ ui.csrf() }}<button class="btn btn-secondary btn-block" type="submit">Pass</button></form>
+  <form method="post" action="{{ url_for('discover.like', uid=p.id) }}">{{ ui.csrf() }}<button class="btn btn-primary btn-block" type="submit">{{ ui.icon('heart') }}Like</button></form>
+</div>
+{% elif matched %}
+<div class="cta-bar"><a class="btn btn-primary btn-block" href="{{ url_for('chat.thread', mid=matched.id) }}">{{ ui.icon('chat') }}Open chat</a></div>
+{% endif %}
+{% endblock %}
+{% block overlays %}{% if p.id != me.id %}{% include "app/_report_sheet.html" %}{% endif %}{% endblock %}

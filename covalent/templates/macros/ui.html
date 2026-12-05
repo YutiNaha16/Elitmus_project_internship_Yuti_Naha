@@ -1,0 +1,127 @@
+{# Covalent component macros. Import: {% import "macros/ui.html" as ui %} #}
+
+{% macro icon(name, cls='') -%}
+<svg class="icon {{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
+
+{% macro appbar(title, sub=None, back=None) -%}
+<header class="appbar">
+  {% if back %}<a class="icon-btn" href="{{ back }}" aria-label="Back">{{ icon('left') }}</a>{% endif %}
+  <div class="title"><h1>{{ title }}</h1>{% if sub %}<div class="sub">{{ sub }}</div>{% endif %}</div>
+  {% if caller %}{{ caller() }}{% endif %}
+  <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch theme">{{ icon('moon') }}</button>
+</header>
+{%- endmacro %}
+
+{% macro nav(active, unread=0) -%}
+<nav class="bottom-nav" aria-label="Main">
+  <span class="nav-brand" aria-hidden="true">Covalent</span>
+  {% for key, label, ic, ep in [('today','Today','spark','discover.today'),('chats','Chats','chat','chat.inbox'),('perks','Perks','gift','perks.wallet'),('me','You','user','account.me')] %}
+  <a href="{{ url_for(ep) }}" {% if active == key %}aria-current="page"{% endif %}>
+    {{ icon(ic) }}<span>{{ label }}</span>
+    {% if key == 'chats' and unread %}<span class="badge" aria-label="{{ unread }} unread">{{ unread }}</span>{% endif %}
+  </a>
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
+{% macro avatar(u, size='', verified=None) -%}
+<span class="avatar {{ size }}" style="--avatar: {{ u.avatar_color }}" role="img" aria-label="{{ u.name }}">{{ u.first_initial }}
+  {% if (verified if verified is not none else u.liveness_verified) %}<span class="verified" title="Verified">{{ icon('check') }}</span>{% endif %}
+</span>
+{%- endmacro %}
+
+{% macro photo(u, viewer=None, blurred=False, caption=None) -%}
+<div class="photo {% if blurred %}blurred{% endif %}" style="--photo: {{ u.photo_color }}" role="img"
+     aria-label="Photo of {{ u.name }}{% if blurred %}, blurred until you match{% endif %}">
+  <span class="initial" aria-hidden="true">{{ u.first_initial }}</span>
+  {% if viewer %}<span class="watermark" aria-hidden="true">viewed by {{ viewer.id }}</span>{% endif %}
+  {% if blurred %}<span class="blur-note">{{ icon('eye-off','icon-sm') }} Photos show after you match</span>{% endif %}
+  {% if caption %}<div class="caption">{{ caption }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro bond(steps, animate=False) -%}
+<div class="bond {% if animate %}bond-in{% endif %}" role="list" aria-label="Verification">
+  {% for s in steps %}
+    {% if not loop.first %}<span class="link {% if s.on and loop.previtem.on %}on{% endif %}" aria-hidden="true"></span>{% endif %}
+    <span class="atom {% if s.on %}on{% endif %}" role="listitem"><i aria-hidden="true"></i>{{ s.label }}<span class="sr-only">{{ ': verified' if s.on else ': not yet' }}</span></span>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro why(reasons, name) -%}
+<div class="why">
+  <div class="head">{{ icon('spark', 'icon-sm') }} Why you and {{ name }}</div>
+  <ul>{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+</div>
+{%- endmacro %}
+
+{% macro switch(name, label, desc=None, checked=False, ic=None, disabled=False) -%}
+<div class="switch-row">
+  {% if ic %}<span style="color: var(--c-primary)">{{ icon(ic) }}</span>{% endif %}
+  <label class="grow" for="sw-{{ name }}"><span style="font-weight:600; display:block">{{ label }}</span>{% if desc %}<span class="hint">{{ desc }}</span>{% endif %}</label>
+  <span class="switch"><input type="checkbox" role="switch" id="sw-{{ name }}" name="{{ name }}" {% if checked %}checked{% endif %} {% if disabled %}disabled{% endif %}><span class="track"></span></span>
+</div>
+{%- endmacro %}
+
+{% macro choice(name, value, label, desc=None, checked=False) -%}
+<label class="choice">
+  <input type="radio" name="{{ name }}" value="{{ value }}" {% if checked %}checked{% endif %} required>
+  <span class="dot" aria-hidden="true"></span>
+  <span class="grow"><span class="label">{{ label }}</span>{% if desc %}<br><span class="desc">{{ desc }}</span>{% endif %}{% if caller %}{{ caller() }}{% endif %}</span>
+</label>
+{%- endmacro %}
+
+{# Chips that submit with the form: real checkboxes / radios styled as chips #}
+{% macro chip_input(type, name, value, label, checked=False) -%}
+<label class="chip chip-input"><input type="{{ type }}" name="{{ name }}" value="{{ value }}" {% if checked %}checked{% endif %}><span>{{ label }}</span></label>
+{%- endmacro %}
+
+{% macro segmented(name, options, current) -%}
+<div class="segmented seg-input" role="radiogroup">
+  {% for value, label in options %}
+  <label><input type="radio" name="{{ name }}" value="{{ value }}" {% if value == current %}checked{% endif %}><span>{{ label }}</span></label>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro notice(kind, title, body, ic='info') -%}
+<div class="notice notice-{{ kind }}" role="{{ 'alert' if kind in ('danger','warn') else 'note' }}">
+  {{ icon(ic) }}<div>{% if title %}<b>{{ title }}</b>{% endif %}{{ body }}</div>
+</div>
+{%- endmacro %}
+
+{% macro progress(step, total) -%}
+<div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="{{ total }}" aria-valuenow="{{ step }}" aria-label="Step {{ step }} of {{ total }}">
+  {% for i in range(total) %}<span class="{{ 'done' if i < step }}"></span>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro list_link(ic, label, desc=None, href='#', trailing=None, tone=None) -%}
+<a class="list-item" href="{{ href }}">
+  <span style="color: var(--c-{{ tone or 'primary' }})">{{ icon(ic) }}</span>
+  <span class="grow"><span class="label">{{ label }}</span>{% if desc %}<br><span class="desc">{{ desc }}</span>{% endif %}</span>
+  {% if trailing %}<span class="hint">{{ trailing }}</span>{% endif %}
+  {{ icon('right', 'icon-sm') }}
+</a>
+{%- endmacro %}
+
+{% macro toggle_row(field, label, desc, on, ic) -%}
+<form method="post" action="{{ url_for('account.status') }}" class="switch-row">
+  {{ csrf() }}<input type="hidden" name="field" value="{{ field }}">
+  <span style="color: var(--c-primary)">{{ icon(ic) }}</span>
+  <span class="grow"><span style="font-weight:600; display:block">{{ label }}</span><span class="hint">{{ desc }}</span></span>
+  <button class="switch-btn" type="submit" role="switch" aria-checked="{{ 'true' if on else 'false' }}" aria-label="{{ label }}"><span class="track"></span></button>
+</form>
+{%- endmacro %}
+
+{% macro flashes() -%}
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}<div class="toasts" role="status" aria-live="polite">
+    {% for cat, m in msgs %}<div class="toast toast-{{ cat if cat in ('ok','info','warn','danger') else 'info' }}">{{ icon({'ok':'check','warn':'alert','danger':'alert'}.get(cat, 'info'), 'icon-sm') }}<span>{{ m }}</span></div>{% endfor %}
+  </div>{% endif %}
+{% endwith %}
+{%- endmacro %}

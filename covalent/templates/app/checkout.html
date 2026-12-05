@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Pay with UPI{% endblock %}
+{% block appbar %}{{ ui.appbar('Pay with UPI', back=url_for('perks.plus')) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<p class="demo-banner" style="border-radius: 12px">Sandbox checkout. No money moves. A real build uses a payment aggregator with UPI AutoPay.</p>
+<div class="card stack" style="margin-top: var(--s4)">
+  <div class="row-between"><b>{{ prod.label }}</b><span class="price" style="font-family: var(--f-display); font-weight:800; font-size: var(--fs-xl)">₹{{ p.amount_inr }}</span></div>
+  <p class="small muted">{{ prod.desc }}</p>
+  {% if renews %}
+  <div class="panel small stack">
+    <div><b>Renews on {{ renews|ist('%d %b %Y') }}</b> for ₹{{ p.amount_inr }} through UPI AutoPay.</div>
+    <div>We'll remind you 24 hours before each renewal. Cancel any time in one tap.</div>
+  </div>
+  {% else %}<div class="panel small">One-time payment. Nothing renews.</div>{% endif %}
+</div>
+<form method="post" class="cta-bar stack">
+  {{ ui.csrf() }}
+  <button class="btn btn-reward btn-block" name="result" value="approve" type="submit">Approve ₹{{ p.amount_inr }} in UPI app</button>
+  <button class="btn btn-ghost btn-block" name="result" value="cancel" type="submit">Cancel</button>
+</form>
+{% endblock %}

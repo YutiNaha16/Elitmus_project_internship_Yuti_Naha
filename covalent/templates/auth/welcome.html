@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block app_class %}no-sidebar{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="row-between" style="padding-top: var(--s4)">
+  <strong style="font-family: var(--f-display); font-size: var(--fs-xl)">Covalent</strong>
+  <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">{{ ui.icon('moon') }}</button>
+</div>
+
+<svg class="hero-molecule" viewBox="0 0 300 150" role="img" aria-label="Two circles joined by a shared bond">
+  <circle cx="92" cy="75" r="52" fill="var(--c-primary-soft)"/>
+  <circle cx="208" cy="75" r="52" fill="var(--c-reward-soft)"/>
+  <path d="M120 75h60" stroke="var(--c-primary)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="140" cy="75" r="7" fill="var(--c-primary)"/><circle cx="160" cy="75" r="7" fill="var(--c-reward)"/>
+  <text x="78" y="82" text-anchor="middle" font-family="ui-rounded, system-ui" font-weight="800" font-size="22" fill="var(--c-primary)">you</text>
+  <text x="224" y="82" text-anchor="middle" font-family="ui-rounded, system-ui" font-weight="800" font-size="22" fill="var(--c-reward-ink)">them</text>
+</svg>
+
+<h1 class="display">Dating where everyone is verified.</h1>
+<p class="muted" style="margin-top: var(--s3); font-size: var(--fs-lg)">For early-career professionals from the eLitmus 2020–23 batches.</p>
+
+<div class="promise" style="margin: var(--s6) 0">
+  <div class="row">{{ ui.icon('shield') }}<span>Every profile is a real, verified adult</span></div>
+  <div class="row">{{ ui.icon('eye-off') }}<span>Hidden from your colleagues by default</span></div>
+  <div class="row">{{ ui.icon('lock') }}<span>We never store your ID documents</span></div>
+</div>
+
+<div class="cta-bar stack">
+  <a class="btn btn-primary btn-block" href="{{ url_for('auth.start', next=request.args.get('next')) }}">Continue with eLitmus</a>
+  <p class="hint center">Your dating profile is never shared with recruiters or employers.</p>
+  <p class="demo-banner" style="border-radius: 12px">Demo build: eLitmus sign-in is simulated and every profile is fictional.</p>
+</div>
+{% endblock %}

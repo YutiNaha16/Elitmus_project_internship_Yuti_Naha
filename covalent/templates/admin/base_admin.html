@@ -1,0 +1,34 @@
+{% import "macros/ui.html" as ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Admin{% endblock %} · Covalent Admin</title>
+  <link rel="stylesheet" href="{{ asset('css/covalent.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+  <script src="{{ asset('js/theme.js') }}"></script>
+</head>
+<body>
+{% include "macros/icons.html" %}
+{{ ui.flashes() }}
+<div class="admin">
+  <nav class="admin-side" aria-label="Admin">
+    <div class="admin-brand">{{ ui.icon('shield') }}<div>Covalent<small>Trust &amp; Safety · Ops</small></div></div>
+    {% for key, label, ic, ep in [('moderation','Moderation queue','flag','admin.moderation'),('partners','Partners and perks','gift','admin.partners'),('cities','City launches','pin','admin.cities'),('audit','Audit log','lock','admin.audit_log')] %}
+      <a href="{{ url_for(ep) }}" {% if active == key %}aria-current="page"{% endif %}>{{ ui.icon(ic) }}{{ label }}{% if key == 'moderation' and open_count %}<span class="badge">{{ open_count }}</span>{% endif %}</a>
+    {% endfor %}
+    <div class="spacer"></div>
+    {% if me.role == 'admin' and config.SEED_DEMO %}
+    <form method="post" action="{{ url_for('admin.reset_demo') }}" data-confirm="Reset all demo data? Everything done in the demo so far will be erased and the fictional profiles reloaded.">
+      {{ ui.csrf() }}<button class="btn btn-sm btn-danger btn-block" type="submit">{{ ui.icon('trash','icon-sm') }}Reset demo data</button></form>
+    {% endif %}
+    <span class="small muted" style="padding: 0 var(--s3)">{{ me.name }} · {{ me.role|capitalize }}</span>
+    <button class="btn btn-secondary btn-sm" type="button" data-theme-toggle>{{ ui.icon('moon','icon-sm') }}Theme</button>
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ ui.csrf() }}<button class="btn btn-ghost btn-sm btn-block" type="submit">Sign out</button></form>
+  </nav>
+  <main class="admin-main" id="main">{% block content %}{% endblock %}</main>
+</div>
+<script src="{{ asset('js/covalent.js') }}"></script>
+</body>
+</html>

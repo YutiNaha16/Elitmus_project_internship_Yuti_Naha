@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Today{% endblock %}
+{% block appbar %}
+{% call ui.appbar("Today's picks", sub=(seen ~ ' of ' ~ total ~ ' seen · new picks tomorrow') if total else 'New picks every day') %}
+  <a class="icon-btn" href="{{ url_for('onboarding.values') }}" aria-label="Edit filters">{{ ui.icon('filter') }}</a>
+{% endcall %}
+{% endblock %}
+{% block content %}
+{% if current %}
+{% set p = current.user %}
+<div class="counter" aria-label="Pick {{ seen + 1 }} of {{ total }}" style="margin: 0 var(--s1) var(--s3)">
+  {% for i in range(total) %}<span class="{{ 'seen' if i < seen else ('now' if i == seen else '') }}"></span>{% endfor %}
+</div>
+<article class="pick pick-desktop" aria-labelledby="pick-name">
+  {{ ui.photo(p, viewer=me, blurred=p.blur_photos) }}
+  <div class="body stack">
+    <div class="row-between">
+      <div>
+        <div class="name" id="pick-name">{{ p.name }}, {{ p.age }}</div>
+        <div class="meta">{{ p.job_title or 'Works' }}{% if p.company_type %} · {{ p.company_type }}{% endif %} · {{ current.band }}</div>
+      </div>
+      <span class="tag tag-intent">{{ p.intent_label }}</span>
+    </div>
+    {{ ui.bond(p.verification_steps, animate=True) }}
+    {{ ui.why(current.reasons, p.name) }}
+    {% if p.prompts %}<div class="prompt"><div class="q">{{ p.prompts[0].q }}</div><div class="a">{{ p.prompts[0].a }}</div></div>{% endif %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('discover.profile', uid=p.id) }}" style="align-self:flex-start; padding-left:0">See full profile</a>
+  </div>
+</article>
+<div class="pick-actions floating">
+  <form method="post" action="{{ url_for('discover.pass_', uid=p.id) }}">{{ ui.csrf() }}<button class="btn btn-secondary btn-block" type="submit">{{ ui.icon('x') }}Pass</button></form>
+  <button class="btn btn-primary" type="button" data-open-sheet="like-sheet">{{ ui.icon('heart') }}Like with a note</button>
+</div>
+{% else %}
+<div class="empty stack-lg">
+  {{ ui.icon('spark') }}
+  <h2>{{ "You've seen today's picks" if total else "No picks right now" }}</h2>
+  <p class="muted">{{ "New picks arrive tomorrow. Meanwhile, reply to your chats or see who likes you." if total else "We couldn't find people who fit your filters in your city today. Try relaxing a dealbreaker." }}</p>
+  <div class="stack">
+    <a class="btn btn-primary btn-block" href="{{ url_for('discover.likes_you') }}">See who likes you</a>
+    <a class="btn btn-secondary btn-block" href="{{ url_for('perks.events') }}">Find an event this week</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block nav %}{{ ui.nav('today', unread_count) }}{% endblock %}
+{% block overlays %}
+{% if current %}{% set p = current.user %}
+<div class="scrim" id="like-sheet-scrim" {% if open_sheet != 'like' %}hidden{% endif %}></div>
+<div class="sheet" id="like-sheet" role="dialog" aria-modal="true" aria-labelledby="like-title" {% if open_sheet != 'like' %}hidden{% endif %}>
+  <div class="grabber" aria-hidden="true"></div>
+  <form method="post" action="{{ url_for('discover.like', uid=p.id) }}" class="stack">
+    {{ ui.csrf() }}<input type="hidden" name="prompt_index" value="0">
+    <div class="row-between"><h2 id="like-title">Like {{ p.name }}'s answer</h2><button class="icon-btn" type="button" data-close-sheet aria-label="Close">{{ ui.icon('x') }}</button></div>
+    {% if p.prompts %}<div class="prompt"><div class="q">{{ p.prompts[0].q }}</div><div class="a">{{ p.prompts[0].a }}</div></div>{% endif %}
+    <label class="field"><span class="label">Add a note <span class="hint">(optional)</span></span>
+      <textarea class="textarea" name="note" maxlength="140" data-count="like-count" placeholder="Ask about something on their profile"></textarea></label>
+    <div class="row-between"><span class="hint" id="like-count" aria-live="polite"></span><span class="hint">Specific notes start better chats</span></div>
+    {% if me.messages_first == 'me' %}<div class="notice notice-info">{{ ui.icon('info') }}<div>{{ p.name }} can't message you first — you chose “Me only”. If you match, you start the chat.</div></div>{% endif %}
+    <button class="btn btn-primary btn-block" type="submit">{{ ui.icon('heart') }}Send like</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

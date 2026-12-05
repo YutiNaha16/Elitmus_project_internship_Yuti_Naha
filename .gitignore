@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+covalent.db
+.pytest_cache/
+.vercel
+
+.vercel
+.env*
+!.env.example

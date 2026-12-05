@@ -1,0 +1,22 @@
+{# expects: p (person being reported), optional m (match), optional open_sheet #}
+<div class="scrim" id="report-sheet-scrim" {% if open_sheet != 'report' %}hidden{% endif %}></div>
+<div class="sheet" id="report-sheet" role="dialog" aria-modal="true" aria-labelledby="report-title" {% if open_sheet != 'report' %}hidden{% endif %}>
+  <div class="grabber" aria-hidden="true"></div>
+  <form method="post" action="{{ url_for('chat.report', uid=p.id) }}" class="stack">
+    {{ ui.csrf() }}{% if m %}<input type="hidden" name="match_id" value="{{ m.id }}">{% endif %}
+    <div class="row-between"><h2 id="report-title">Report {{ p.name }}</h2><button class="icon-btn" type="button" data-close-sheet aria-label="Close">{{ ui.icon('x') }}</button></div>
+    <p class="muted small">{{ p.name }} won't know you reported them. Our team reviews serious reports within 2 hours.</p>
+    <fieldset style="border:0;padding:0;margin:0" class="stack">
+      <legend class="sr-only">Reason</legend>
+      {{ ui.choice('reason','scam','Scam or money request', 'Asking for money, investments, OTPs', preset_reason == 'scam') }}
+      {{ ui.choice('reason','fake','Fake profile or photos') }}
+      {{ ui.choice('reason','harass','Harassment or threats') }}
+      {{ ui.choice('reason','ncii','Shared intimate images', 'Removed within 24 hours') }}
+      {{ ui.choice('reason','minor','May be under 18') }}
+    </fieldset>
+    <label class="field"><span class="label">Anything else? <span class="hint">(optional)</span></span><textarea class="textarea" name="details" maxlength="500"></textarea></label>
+    <label class="row small"><input type="checkbox" name="also_block" checked style="width:20px;height:20px"> Also block {{ p.name }}</label>
+    <button class="btn btn-primary btn-block" type="submit">Send report</button>
+    <p class="hint center">In danger right now? Call <a href="tel:112">112</a>. Cyber fraud helpline <a href="tel:1930">1930</a>.</p>
+  </form>
+</div>

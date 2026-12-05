@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+{% set active = 'moderation' %}{% set open_count = reports|length %}
+{% block title %}Moderation queue{% endblock %}
+{% block content %}
+<div class="admin-head">
+  <div><h1>Moderation queue</h1><p class="muted">Sorted by severity, then by age. Personal data stays hidden until you open a case.</p></div>
+  <div class="row">
+    {% set crit = reports|selectattr('severity','equalto','Critical')|list|length %}{% set high = reports|selectattr('severity','equalto','High')|list|length %}
+    {% if crit %}<span class="tag tag-danger">{{ crit }} critical</span>{% endif %}{% if high %}<span class="tag tag-warn">{{ high }} high</span>{% endif %}
+  </div>
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="v">{{ reports|length }}</div><div class="l">Open reports</div></div>
+  <div class="kpi"><div class="v">{{ ((median // 3600)|int ~ 'h ' ~ ((median % 3600) // 60)|int ~ 'm') if median is not none else '—' }}</div><div class="l">Median time to act (severe, 24h)</div><div class="d" style="color: var(--c-ok)">Target: under 2h</div></div>
+  <div class="kpi"><div class="v">{{ overdue_ncii }}</div><div class="l">Intimate-image reports past 24h</div><div class="d" style="color: var({{ '--c-ok' if not overdue_ncii else '--c-danger' }})">IT Rules: remove within 24h</div></div>
+  <div class="kpi"><div class="v">{{ reports|selectattr('source','equalto','auto')|list|length }}</div><div class="l">Auto-flagged by scam rules</div></div>
+</div>
+{% if not reports %}
+<div class="card empty">{{ ui.icon('check') }}<h2>Queue is clear</h2><p class="muted">No open reports.</p></div>
+{% else %}
+<div class="split">
+  <table class="table">
+    <thead><tr><th>Case</th><th>Severity</th><th>Type</th><th>Open for</th><th>SLA</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in reports %}{% set age = (now - r.created_at).total_seconds() %}
+      <tr class="{{ 'selected' if case and r.id == case.id }}">
+        <td><a href="{{ url_for('admin.moderation', case=r.id) }}"><b>R-{{ r.id }}</b></a><br><span class="hint">{{ 'Auto' if r.source == 'auto' else 'Member' }}</span></td>
+        <td><span class="tag {{ {'Critical':'tag-danger','High':'tag-warn','Medium':'tag-safety','Low':'tag-neutral'}[r.severity] }}">{{ r.severity }}</span></td>
+        <td>{{ r.reason_label }}</td>
+        <td class="clock">{{ '%02d:%02d'|format((age // 3600)|int, ((age % 3600) // 60)|int) }}</td>
+        <td>{{ r.sla_hours }}h</td>
+        <td>{{ r.status|replace('_',' ')|capitalize }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if case %}
+  <section class="card stack">
+    <div class="row-between"><h2>R-{{ case.id }} · {{ case.reason_label }}</h2><span class="tag {{ {'Critical':'tag-danger','High':'tag-warn','Medium':'tag-safety','Low':'tag-neutral'}[case.severity] }}">{{ case.severity }}</span></div>
+    <p class="small muted">{{ 'Reported by a verified member' if case.source == 'member' else 'Raised automatically' }} {{ case.created_at|since }}. {{ case.details or '' }}</p>
+    {% if flagged %}
+    <div class="evidence stack"><div class="small"><b>Latest message from reported member</b> (reviewer only)</div><div>“{{ flagged.body }}”</div>
+      {% if flagged.flags %}<div class="chips">{% for f in flagged.flags %}<span class="tag tag-warn">{{ f|replace('_',' ') }}</span>{% endfor %}</div>{% endif %}</div>
+    {% endif %}
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: var(--s3)">
+      <div class="panel small"><b>Account</b><br>{{ subject.name }} · joined {{ subject.created_at|since }}<br>{% for s in subject.verification_steps %}{{ s.label }} {{ '✓' if s.on else '✗' }}{{ ', ' if not loop.last }}{% endfor %}</div>
+      <div class="panel small"><b>History</b><br>{{ history }} other report{{ 's' if history != 1 }}<br>{{ matches_48h }} new matches in 48h<br>Status: {{ subject.status }}</div>
+    </div>
+    <form method="post" action="{{ url_for('admin.act', rid=case.id) }}" class="row" style="flex-wrap:wrap">
+      {{ ui.csrf() }}
+      <button class="btn btn-sm btn-secondary" name="action" value="warn">Warn</button>
+      <button class="btn btn-sm btn-secondary" name="action" value="restrict">Restrict 7 days</button>
+      <button class="btn btn-sm" name="action" value="ban" style="background: var(--c-danger); color:#fff">Ban and link identity</button>
+      <button class="btn btn-sm btn-ghost" name="action" value="dismiss">Dismiss</button>
+    </form>
+    <p class="hint">Every action is written to the audit log. Bans sign the member out everywhere and block their eLitmus identity from rejoining.</p>
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Date details{% endblock %}
+{% block app_class %}no-sidebar{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="stack-lg" style="padding-top: var(--s6)">
+  <div class="row">{{ ui.icon('shield') }}<b>Covalent · shared for safety</b></div>
+  <h1>Date details</h1>
+  <p class="muted">Someone you know shared this so you know where they'll be. This link stops working 6 hours after the date.</p>
+  <div class="card stack">
+    <div class="row">{{ ui.icon('calendar') }}<span>{{ p.when|ist('%A %d %B · %I:%M %p') }}</span></div>
+    <div class="row">{{ ui.icon('pin') }}<span>{{ p.venue_name }}{% if p.venue %}, {{ p.venue.area }}, {{ p.venue.city }}{% endif %}</span></div>
+  </div>
+  <div class="card stack">
+    <b>Meeting</b>
+    {% for u in (a, b) %}
+    <div class="row">{{ ui.avatar(u) }}<div><b>{{ u.name }}</b><div class="hint">{% for s in u.verification_steps if s.on %}{{ s.label }}{{ ', ' if not loop.last }}{% endfor %} verified</div></div></div>
+    {% endfor %}
+  </div>
+  <p class="hint">If you're worried, call them first. In an emergency call <a href="tel:112">112</a>.</p>
+</div>
+{% endblock %}

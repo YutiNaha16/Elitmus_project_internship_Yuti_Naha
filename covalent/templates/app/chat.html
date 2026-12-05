@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set p = other %}
+{% block title %}Chat with {{ other.name }}{% endblock %}
+{% block app_class %}chat-wide{% endblock %}
+{% block appbar %}
+<header class="appbar">
+  <a class="icon-btn" href="{{ url_for('chat.inbox') }}" aria-label="Back to chats">{{ ui.icon('left') }}</a>
+  <a href="{{ url_for('discover.profile', uid=other.id) }}" style="text-decoration:none">{{ ui.avatar(other, 'avatar-sm') }}</a>
+  <div class="title"><h1 style="font-size: var(--fs-lg)">{{ other.name }}</h1><div class="sub">{{ 'Verified' if other.liveness_verified else 'eLitmus ID verified' }} · {{ other.intent_label }}</div></div>
+  {% if m.status == 'open' %}<a class="icon-btn" href="{{ url_for('dates.plan', mid=m.id) }}" aria-label="Plan a date">{{ ui.icon('calendar') }}</a>{% endif %}
+  <button class="icon-btn" type="button" data-open-sheet="report-sheet" aria-label="Report or block">{{ ui.icon('shield') }}</button>
+</header>
+{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="chat-layout">
+  <aside class="chat-list-pane" aria-label="Your chats">{% set active_mid = m.id %}{% include "app/_chat_list.html" %}</aside>
+  <section class="chat-pane">
+    {% if plan %}
+    <div class="card row" style="margin-bottom: var(--s3)">
+      <span style="color: var(--c-safety)">{{ ui.icon('calendar') }}</span>
+      <div class="grow small"><b>{{ 'Date confirmed' if plan.status == 'accepted' else ('Date proposed' if plan.status == 'proposed' else 'Date ' ~ plan.status) }}</b><br><span class="hint">{{ plan.when|ist }} · {{ plan.venue_name }}</span></div>
+      {% if plan.status == 'proposed' and plan.proposer_id != me.id %}
+        <form method="post" action="{{ url_for('dates.respond', pid=plan.id) }}" class="row" style="gap: var(--s2)">{{ ui.csrf() }}
+          <button class="btn btn-sm btn-secondary" name="decision" value="decline">Decline</button>
+          <button class="btn btn-sm btn-primary" name="decision" value="accept">Accept</button></form>
+      {% elif plan.status == 'accepted' %}<a class="btn btn-sm btn-safety" href="{{ url_for('dates.date_mode', pid=plan.id) }}">Safety tools</a>
+      {% else %}<span class="tag tag-neutral">Waiting</span>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="thread" aria-live="polite" data-thread="{{ url_for('chat.poll', mid=m.id) }}" data-last="{{ msgs[-1].id if msgs else 0 }}">
+      <div class="msg-time">You matched {{ m.created_at|ist('%d %b') }}{% if m.starter_id %} · {{ 'You' if m.starter_id == me.id else other.name }} start{{ 's' if m.starter_id != me.id }} the chat{% endif %}</div>
+      {% for x in msgs %}<div class="msg {{ 'me' if x.sender_id == me.id else 'them' }}" data-mid="{{ x.id }}" title="{{ x.created_at|ist }}">{{ x.body }}</div>{% endfor %}
+    </div>
+
+    <div class="notice notice-warn" role="alert" id="live-nudge" {% if not nudge_msg %}hidden{% endif %} style="margin-top: var(--s4)">
+      {{ ui.icon('alert') }}
+      <div><b>{{ nudge_text or 'This looks risky' }}</b>Requests to invest, send money or move to another app are common in romance scams. Covalent will never ask you to pay a match.
+        <div class="row" style="margin-top: var(--s3); flex-wrap: wrap; gap: var(--s2)">
+          <button class="btn btn-sm btn-danger" type="button" data-open-sheet="report-sheet">{{ ui.icon('flag','icon-sm') }}Report</button>
+          <form method="post" action="{{ url_for('discover.block', uid=other.id) }}">{{ ui.csrf() }}<button class="btn btn-sm btn-secondary" type="submit">Block</button></form>
+        </div>
+      </div>
+    </div>
+
+    {% if m.status == 'open' %}
+      {% if turn == 'theirs' and not msgs %}
+        <div class="panel row" style="margin-top: var(--s4)">{{ ui.icon('clock') }}<span class="small">{{ other.name }} chose to send the first message. You'll be notified.</span></div>
+      {% else %}
+      <form class="composer" id="composer" method="post" action="{{ url_for('chat.send', mid=m.id) }}">
+        {{ ui.csrf() }}
+        <button class="icon-btn" type="button" disabled style="opacity:.4" aria-label="{{ 'Photo sharing is on' if photos_unlocked else 'Photo sharing unlocks after you each send 5 messages' }}" title="Photo sharing unlocks after you each send 5 messages">{{ ui.icon('image') }}</button>
+        <label class="sr-only" for="msg">Message</label>
+        <input class="input grow" id="msg" name="body" maxlength="1000" placeholder="Message {{ other.name }}" autocomplete="off" required>
+        <button class="icon-btn filled" type="submit" aria-label="Send" style="background: var(--c-primary); color: var(--c-primary-ink)">{{ ui.icon('send') }}</button>
+      </form>
+      <p class="field-error" id="send-error" aria-live="assertive"></p>
+      <form method="post" action="{{ url_for('chat.close', mid=m.id) }}" class="center" data-confirm="Close this chat with a kind goodbye message?">{{ ui.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Not feeling it? Close kindly</button></form>
+      {% endif %}
+    {% elif m.status == 'expired' %}
+      <div class="panel stack" style="margin-top: var(--s4)"><b>This match expired after 7 days without a reply.</b>
+        <form method="post" action="{{ url_for('chat.extend', mid=m.id) }}">{{ ui.csrf() }}<button class="btn btn-sm btn-primary" type="submit">Extend 7 days{% if not m.extended %} (free once){% endif %}</button></form></div>
+    {% else %}
+      <div class="panel" style="margin-top: var(--s4)"><span class="small">This chat is closed.</span></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block overlays %}{% set preset_reason = 'scam' if nudge_msg else None %}{% include "app/_report_sheet.html" %}{% endblock %}

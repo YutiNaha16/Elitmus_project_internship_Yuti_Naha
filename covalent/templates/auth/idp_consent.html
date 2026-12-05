@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Allow Covalent?{% endblock %}
+{% block app_class %}no-sidebar{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<p class="demo-banner" style="border-radius: 12px; margin-top: var(--s4)">Simulated eLitmus consent screen.</p>
+<div class="card stack-lg" style="margin-top: var(--s4)">
+  <div class="row">
+    <span class="avatar" style="--avatar:#24418C">e</span><span style="color: var(--c-ink-3)">{{ ui.icon('right') }}</span>
+    <span class="avatar" style="--avatar: var(--c-primary)">C</span>
+  </div>
+  <div>
+    <h2>Covalent wants to confirm a few things from your eLitmus account</h2>
+    <p class="muted" style="margin-top: var(--s2)">Signed in as <b>{{ claims.email }}</b></p>
+  </div>
+  <div>
+    <div class="section-title" style="margin-top:0">Covalent will receive</div>
+    <ul class="check-list">
+      <li>{{ ui.icon('check') }}<span>Your name</span></li>
+      <li>{{ ui.icon('check') }}<span>That you are 18 or older (not your date of birth)</span></li>
+      <li>{{ ui.icon('check') }}<span>Your college and graduation batch</span></li>
+      <li>{{ ui.icon('check') }}<span>A verified email address</span></li>
+    </ul>
+  </div>
+  <div>
+    <div class="section-title" style="margin-top:0">Covalent will never receive</div>
+    <ul class="check-list">
+      <li><span style="color: var(--c-danger)">{{ ui.icon('x') }}</span><span>Your pH test scores or test history</span></li>
+      <li><span style="color: var(--c-danger)">{{ ui.icon('x') }}</span><span>Your job applications or recruiter activity</span></li>
+    </ul>
+  </div>
+</div>
+<form method="post" action="{{ url_for('auth.idp_approve') }}" class="cta-bar stack">
+  {{ ui.csrf() }}<input type="hidden" name="state" value="{{ state }}">
+  <button class="btn btn-primary btn-block" name="decision" value="allow" type="submit">Allow and continue</button>
+  <button class="btn btn-ghost btn-block" name="decision" value="deny" type="submit">Cancel</button>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Events and clubs{% endblock %}
+{% block appbar %}{{ ui.appbar('Events and clubs', sub='Verified members only · ' ~ me.city, back=url_for('perks.wallet')) }}{% endblock %}
+{% block content %}
+<div class="chips" style="margin-bottom: var(--s4)">
+  {% for k, l in [('all','All'),('premiere','Premieres'),('mixer','Batch mixers'),('club','Clubs'),('double','Double dates')] %}
+  <a class="chip {{ 'is-on' if kind == k }}" href="{{ url_for('perks.events', k=k) }}" style="text-decoration:none; min-height: var(--tap)">{{ l }}</a>{% endfor %}
+</div>
+<div class="stack">
+  {% for e in events %}
+  <article class="card stack">
+    <div class="row-between"><h3>{{ e.title }}</h3><span class="tag {{ 'tag-ok' if not e.price_inr else 'tag-reward' }}">{{ '₹' ~ e.price_inr if e.price_inr else 'Free' }}</span></div>
+    <div class="small muted row" style="gap: var(--s2)">{{ ui.icon('calendar','icon-sm') }}{{ e.starts_at|ist }}</div>
+    <div class="small muted row" style="gap: var(--s2)">{{ ui.icon('pin','icon-sm') }}{{ e.place }}</div>
+    <div class="row-between">
+      <span class="small row" style="gap: var(--s2)">{{ ui.icon('users','icon-sm') }}{{ 'Balanced guest list' if e.balanced else 'Open group' }} · {{ e.capacity - counts[e.id] }} spots left</span>
+      {% if e.id in booked %}<span class="tag tag-ok">{{ ui.icon('check','icon-sm') }}Booked</span>
+      {% else %}<form method="post" action="{{ url_for('perks.book', eid=e.id) }}">{{ ui.csrf() }}<button class="btn btn-sm btn-primary" type="submit">{{ 'Book' if e.price_inr else 'Join' }}</button></form>{% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="empty">{{ ui.icon('ticket') }}<p class="muted">No events of this type in {{ me.city }} this week.</p></div>
+  {% endfor %}
+</div>
+<div class="notice notice-info" style="margin-top: var(--s4)">{{ ui.icon('users') }}<div><b>Bring a friend</b>Every ticket can include one verified friend. People you meet show up in your picks afterwards.</div></div>
+{% endblock %}
+{% block nav %}{{ ui.nav('perks', unread_count) }}{% endblock %}

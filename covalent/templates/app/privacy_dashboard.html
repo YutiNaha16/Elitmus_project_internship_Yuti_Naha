@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Privacy and your data{% endblock %}
+{% block appbar %}{{ ui.appbar('Privacy and your data', back=url_for('account.me')) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+{{ ui.notice('info', 'Your dating data stays here', 'It is stored separately from eLitmus hiring systems. Recruiters and employers can never see it.', 'lock') }}
+<div class="section-title">What we keep, and for how long</div>
+<div class="list">
+  {% for what, why, keep in [
+     ('Profile and prompts','To show you to matches','Until you delete your account'),
+     ('Chats','So you can talk to matches','Deleted with your account; kept up to 180 days only if part of a safety report'),
+     ('Verification result','To show your badges','Pass or fail only. No ID, no video'),
+     ('Location','For distance ranges','Your area as a 1 km grid cell, never GPS'),
+     ('Work email','For the work badge','A keyed fingerprint of the domain only'),
+     ('Payments','For receipts and tax law','Reference number only. No card or UPI details')] %}
+  <div class="list-item" style="align-items:flex-start">
+    <span style="color: var(--c-primary); margin-top:2px">{{ ui.icon('check') }}</span>
+    <span class="grow"><span class="label">{{ what }}</span><br><span class="desc">{{ why }}</span><br><span class="hint">{{ keep }}</span></span>
+  </div>
+  {% endfor %}
+</div>
+<form method="post" action="{{ url_for('account.update_consent') }}">
+  {{ ui.csrf() }}
+  <div class="section-title">Your choices</div>
+  <div class="list">{% for key, (label, desc) in purposes.items() %}{{ ui.switch(key, label, desc, latest.get(key, False)) }}{% endfor %}</div>
+  <button class="btn btn-secondary btn-block" style="margin-top: var(--s3)" type="submit">Save choices</button>
+</form>
+<div class="stack" style="margin-top: var(--s5)">
+  <a class="btn btn-secondary btn-block" href="{{ url_for('account.export') }}">{{ ui.icon('download') }}Download my data</a>
+  <a class="btn btn-danger btn-block" href="{{ url_for('account.delete') }}">{{ ui.icon('trash') }}Delete my account</a>
+  <p class="hint center">Questions or complaints? Grievance officer: grievance@covalent.example. We reply within 24 hours and resolve within 15 days.</p>
+</div>
+{% endblock %}

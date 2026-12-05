@@ -1,0 +1,19 @@
+{% extends "onboarding/_layout.html" %}
+{% block title %}What are you looking for?{% endblock %}
+{% block heading %}What are you looking for?{% endblock %}
+{% block body %}
+<p class="muted" style="margin: var(--s4) 0">This shows on your profile and decides who you see. Being honest gets you better matches. You can change it every 14 days.</p>
+<form method="post">
+  {{ ui.csrf() }}
+  <fieldset style="border:0; padding:0; margin:0" class="stack">
+    <legend class="sr-only">Relationship intent</legend>
+    {% set descs = {'exploring':'Meeting people, seeing where it goes','dating':'Regular dates with someone I click with','long_term':'Looking for a partner','marriage':'Hoping to settle down in the next couple of years'} %}
+    {% for key, label in intents.items() %}{{ ui.choice('intent', key, label, descs[key], (me.intent or 'dating') == key) }}{% endfor %}
+  </fieldset>
+  <div class="panel row" style="margin-top: var(--s4)">
+    <span style="color: var(--c-primary)">{{ ui.icon('info') }}</span>
+    <span class="small">We never pair "Exploring" with "Marriage-minded". Nearby intents can still match.</span>
+  </div>
+  <div class="cta-bar"><button class="btn btn-primary btn-block" type="submit">{{ 'Save' if me.onboarded else 'Continue' }}</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "onboarding/_layout.html" %}
+{% block title %}Your data, your choice{% endblock %}
+{% block heading %}Your data, your choice{% endblock %}
+{% block body %}
+<p class="muted" style="margin: var(--s4) 0">Choose what we may use your data for. You can change any of these later in Privacy.</p>
+<form method="post">
+  {{ ui.csrf() }}
+  <div class="section-title">Needed to run Covalent</div>
+  <div class="list">
+    <div class="switch-row">
+      <span style="color: var(--c-primary)">{{ ui.icon('lock') }}</span>
+      <div class="grow"><div style="font-weight:600">Profile and matching</div><div class="hint">Show your profile to compatible people and run chat.</div></div>
+      <span class="tag tag-neutral">Required</span>
+    </div>
+    <div class="switch-row">
+      <span style="color: var(--c-safety)">{{ ui.icon('shield') }}</span>
+      <div class="grow"><div style="font-weight:600">Safety and fraud checks</div><div class="hint">Scan for scams, fake photos and abuse reports.</div></div>
+      <span class="tag tag-neutral">Required</span>
+    </div>
+  </div>
+  <div class="section-title">Your choice</div>
+  <div class="list">
+    {% for key, (label, desc) in purposes.items() %}{{ ui.switch(key, label, desc, key != 'research') }}{% endfor %}
+  </div>
+  <div class="cta-bar stack">
+    <button class="btn btn-primary btn-block" type="submit">Save and continue</button>
+    <p class="hint center">Notice version 2026-11. Your choices are logged with a timestamp, as the DPDP Act requires.</p>
+  </div>
+</form>
+{% endblock %}

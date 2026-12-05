@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Date safety{% endblock %}
+{% block appbar %}{{ ui.appbar('Your date', sub=p.when|ist ~ ' · ' ~ p.venue_name, back=url_for('chat.thread', mid=m.id)) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="stack-lg">
+  <div class="card row">
+    {{ ui.avatar(other) }}
+    <div class="grow"><b>{{ other.name }}{{ ' accepted' if p.status == 'accepted' else '' }}</b><div class="hint">{% for s in other.verification_steps if s.on %}{{ s.label }}{{ ', ' if not loop.last }}{% endfor %} verified</div></div>
+    <span class="tag {{ 'tag-ok' if p.status == 'accepted' else 'tag-neutral' }}">{{ 'Confirmed' if p.status == 'accepted' else p.status|capitalize }}</span>
+  </div>
+
+  {% if p.status == 'accepted' %}
+  <section class="card stack">
+    <div class="row">{{ ui.icon('share') }}<h3 class="grow">Share my date</h3></div>
+    <p class="small muted">A private link with the time, the place, and {{ other.name }}'s verified first name and photo. It stops working 6 hours after the date. No app needed to open it.</p>
+    {% if share_url %}
+      <div class="panel stack"><span class="small"><b>Shared with {{ p.shared_with }}</b>. Send them this link on any app:</span>
+        <input class="input" readonly value="{{ share_url }}" aria-label="Share link"></div>
+    {% endif %}
+    <form method="post" action="{{ url_for('dates.share', pid=p.id) }}" class="stack">
+      {{ ui.csrf() }}
+      {% if contacts %}
+        <div class="chips">{% for c in contacts %}{{ ui.chip_input('radio', 'contact_id', c.id, c.name ~ (' · ' ~ c.relation if c.relation else ''), loop.first) }}{% endfor %}</div>
+      {% else %}
+        <div class="row"><input class="input grow" name="name" placeholder="Name, e.g. Ananya" maxlength="60"><input class="input" style="max-width:40%" name="relation" placeholder="Roommate" maxlength="30"></div>
+      {% endif %}
+      <button class="btn btn-secondary btn-block" type="submit">{{ ui.icon('share','icon-sm') }}{{ 'Create a new link' if share_url else 'Create share link' }}</button>
+    </form>
+  </section>
+
+  <section class="timer">
+    <p class="small" style="font-weight:700; color: var(--c-safety)">Check-in timer</p>
+    {% if seconds_left %}
+      <div class="t" data-countdown="{{ seconds_left }}">--:--</div>
+      <p class="small muted" style="margin-top: var(--s2)">If you don't tap “I'm okay” before it ends, {{ contacts[0].name if contacts else 'your trusted contact' }} gets your live location.</p>
+      <form method="post" action="{{ url_for('dates.checkin', pid=p.id) }}" class="row" style="justify-content:center; margin-top: var(--s4)">
+        {{ ui.csrf() }}
+        <button class="btn btn-safety" name="action" value="ok">{{ ui.icon('check') }}I'm okay</button>
+        <button class="btn btn-secondary" name="action" value="extend">+30 min</button>
+      </form>
+    {% else %}
+      <p class="small muted" style="margin: var(--s2) 0 var(--s4)">Start it when you meet. If you don't check in, your trusted contact is alerted.</p>
+      <form method="post" action="{{ url_for('dates.checkin', pid=p.id) }}">{{ ui.csrf() }}<button class="btn btn-safety" name="action" value="start">{{ ui.icon('clock') }}Start 60-minute timer</button></form>
+    {% endif %}
+  </section>
+
+  <form method="post" action="{{ url_for('dates.sos', pid=p.id) }}">{{ ui.csrf() }}
+    <button class="sos" type="submit" aria-describedby="sos-desc">{{ ui.icon('phone') }}SOS · Call 112</button></form>
+  <p class="hint center" id="sos-desc">Opens your phone's dialler for 112 and alerts your trusted contact.</p>
+
+  <section class="card row">
+    <span style="color: var(--c-reward)">{{ ui.icon('car') }}</span>
+    <div class="grow"><b class="small">Safe-ride credit for tonight</b><div class="hint">For the ride home after your date</div></div>
+    <a class="btn btn-sm btn-reward" href="{{ url_for('perks.wallet', c='safety') }}">Get code</a>
+  </section>
+  {% else %}
+  {{ ui.notice('info', 'Waiting for ' ~ other.name, 'Safety tools unlock once the plan is accepted.', 'clock') }}
+  {% endif %}
+</div>
+{% endblock %}

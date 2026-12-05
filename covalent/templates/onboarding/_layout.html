@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block app_class %}no-sidebar{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block appbar %}{{ ui.appbar(self.heading(), sub='Step ' ~ step ~ ' of ' ~ total) }}{% endblock %}
+{% block content %}
+{{ ui.progress(step, total) }}
+{% block body %}{% endblock %}
+{% endblock %}

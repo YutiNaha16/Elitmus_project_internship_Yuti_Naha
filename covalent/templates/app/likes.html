@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Likes you{% endblock %}
+{% block appbar %}{{ ui.appbar('Likes you', sub=people|length ~ ' people', back=url_for('chat.inbox')) }}{% endblock %}
+{% block content %}
+{% if not people %}
+<div class="empty stack">{{ ui.icon('heart') }}<h2>No new likes yet</h2><p class="muted">Profiles with specific prompt answers get more likes.</p></div>
+{% else %}
+{% if not me.is_plus %}{{ ui.notice('info', 'You see ' ~ free_visible ~ ' free each week', 'Plus shows everyone who likes you.', 'lock') }}{% endif %}
+<div class="list" style="margin-top: var(--s4)">
+  {% for l, u in people %}
+    {% set visible = me.is_plus or loop.index <= free_visible %}
+    <div class="list-item" {% if not visible %}aria-hidden="true"{% endif %}>
+      {% if visible %}{{ ui.avatar(u) }}{% else %}<span class="avatar" style="--avatar: var(--c-surface-2); color: var(--c-ink-3); filter: blur(2px)">?</span>{% endif %}
+      <span class="grow">
+        <span class="label">{{ u.name if visible else 'Someone nearby' }}</span>{% if visible %} <span class="tag tag-intent">{{ u.intent_label }}</span>{% endif %}
+        {% if visible and l.note %}<br><span class="desc">“{{ l.note }}”</span>{% elif not visible %}<br><span class="desc">Hidden on the free plan</span>{% endif %}
+      </span>
+      {% if visible %}<a class="btn btn-sm btn-secondary" href="{{ url_for('discover.profile', uid=u.id) }}">View</a>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% if not me.is_plus and people|length > free_visible %}<a class="btn btn-reward btn-block" style="margin-top: var(--s4)" href="{{ url_for('perks.plus') }}">See all {{ people|length }} with Plus</a>{% endif %}
+{% endif %}
+{% endblock %}
+{% block nav %}{{ ui.nav('chats', unread_count) }}{% endblock %}

@@ -1,0 +1,29 @@
+{% import "macros/ui.html" as ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E5E57">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Covalent{% endblock %} · Covalent</title>
+  <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+  <link rel="icon" href="{{ asset('icons/icon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ asset('css/covalent.css') }}">
+  <script src="{{ asset('js/theme.js') }}"></script>
+</head>
+<body>
+{% include "macros/icons.html" %}
+<a class="sr-only" href="#main">Skip to content</a>
+{{ ui.flashes() }}
+<div class="app {% block app_class %}{% endblock %}">
+  {% block appbar %}{% endblock %}
+  <main id="main" class="content {% block content_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  {% block nav %}{% endblock %}
+  {% block overlays %}{% endblock %}
+</div>
+<script src="{{ asset('js/covalent.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

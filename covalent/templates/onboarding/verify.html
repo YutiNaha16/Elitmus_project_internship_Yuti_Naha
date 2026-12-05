@@ -1,0 +1,21 @@
+{% extends "onboarding/_layout.html" %}
+{% block title %}Quick selfie check{% endblock %}
+{% block heading %}Quick selfie check{% endblock %}
+{% block body %}
+<div class="center" style="margin: var(--s6) 0 var(--s4)">
+  <svg viewBox="0 0 220 260" width="190" role="img" aria-label="Camera preview with face outline">
+    <rect x="4" y="4" width="212" height="252" rx="40" fill="var(--c-surface-2)"/>
+    <ellipse cx="110" cy="122" rx="66" ry="86" fill="none" stroke="var(--c-primary)" stroke-width="4" stroke-dasharray="10 8"/>
+    <circle cx="88" cy="110" r="5" fill="var(--c-ink-3)"/><circle cx="132" cy="110" r="5" fill="var(--c-ink-3)"/>
+    <path d="M90 150q20 16 40 0" stroke="var(--c-ink-3)" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>
+  <h2 style="margin-top: var(--s4)">Prove you're a real person</h2>
+  <p class="muted" style="margin-top: var(--s2)">You'll turn your head when asked. It also checks you match your photos.</p>
+</div>
+{{ ui.notice('info', 'Deleted within 24 hours', 'We keep only the result (pass or fail), never the video. No ID card needed — eLitmus already verified you.', 'lock') }}
+<form method="post" class="cta-bar stack">
+  {{ ui.csrf() }}
+  <button class="btn btn-primary btn-block" type="submit">{{ ui.icon('camera') }}Run the check (simulated)</button>
+  <p class="hint center">This demo simulates the vendor check. A real liveness provider returns a signed pass/fail result.</p>
+</form>
+{% endblock %}

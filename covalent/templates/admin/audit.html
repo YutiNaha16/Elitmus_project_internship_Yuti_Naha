@@ -1,0 +1,14 @@
+{% extends "admin/base_admin.html" %}
+{% set active = 'audit' %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="admin-head"><div><h1>Audit log</h1><p class="muted">The last 200 security-relevant events. IP addresses are stored only as salted hashes.</p></div></div>
+<table class="table">
+  <thead><tr><th>When (IST)</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+    <tr><td class="clock">{{ a.created_at|ist('%d %b %H:%M') }}</td><td>{{ a.actor_id or 'system' }}</td><td><code>{{ a.action }}</code></td><td>{{ a.target or '' }}</td><td class="small">{{ a.detail or '' }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No events yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

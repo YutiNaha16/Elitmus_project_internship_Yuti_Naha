@@ -1,0 +1,25 @@
+{% extends "admin/base_admin.html" %}
+{% set active = 'cities' %}
+{% block title %}City launches{% endblock %}
+{% block content %}
+<div class="admin-head"><div><h1>City launches</h1><p class="muted">A city opens when it has 3,000+ verified people and enough women to reach its target ratio.</p></div></div>
+<table class="table">
+  <thead><tr><th>City</th><th>Phase</th><th>Verified members</th><th>Women vs target</th><th>Moving here</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><b>{{ r.c.name }}</b></td>
+    <td><span class="tag {{ {'live':'tag-ok','opening':'tag-warn'}.get(r.c.phase, 'tag-neutral') }}">{{ r.c.phase|capitalize }}{% if r.c.opens_on %} · {{ r.c.opens_on }}{% endif %}</span></td>
+    <td>{{ r.total }}</td>
+    <td style="min-width:220px">
+      <div class="row small" style="gap: var(--s2)"><b>{{ r.women }}%</b><span class="hint">target {{ r.c.target_women_pct }}%</span></div>
+      <div class="bar" role="img" aria-label="{{ r.women }} percent women, target {{ r.c.target_women_pct }}"><span style="width: {{ r.women }}%; background: {{ 'var(--c-primary)' if r.women >= r.c.target_women_pct - 5 else 'var(--c-warn)' }}"></span></div>
+    </td>
+    <td>{{ r.moving }}</td>
+    <td><form method="post" action="{{ url_for('admin.admit_wave', cid=r.c.id) }}">{{ ui.csrf() }}<button class="btn btn-sm btn-secondary" type="submit">Admit next wave</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="hint" style="margin-top: var(--s4)">Demo data: member counts come from the synthetic profiles in this database.</p>
+{% endblock %}

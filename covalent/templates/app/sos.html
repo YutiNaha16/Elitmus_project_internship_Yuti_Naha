@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}SOS{% endblock %}
+{% block app_class %}no-sidebar{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="empty stack-lg">
+  <span style="color: var(--c-danger)">{{ ui.icon('phone') }}</span>
+  <h1>Call emergency services</h1>
+  <a class="sos" href="tel:112" style="text-decoration:none">{{ ui.icon('phone') }}Call 112 now</a>
+  <p class="muted">In the live app, your trusted contact would also get your location now. This demo doesn't send real alerts.</p>
+  <a class="btn btn-secondary btn-block" href="{{ url_for('dates.date_mode', pid=p.id) }}">I'm safe, go back</a>
+</div>
+{% endblock %}

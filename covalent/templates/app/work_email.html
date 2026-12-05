@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Verify work email{% endblock %}
+{% block appbar %}{{ ui.appbar('Verify your work email', back=url_for('account.me')) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<p class="muted">Adds the work badge and lets "Hide me from colleagues" recognise people from your company. We keep only a scrambled fingerprint of your company's domain, never the address.</p>
+{% if demo_code %}<div class="demo-banner" style="border-radius:12px; margin-top: var(--s4)">Demo inbox: your code is <span class="code-box">{{ demo_code }}</span></div>{% endif %}
+{% if awaiting %}
+<form method="post" class="stack" style="margin-top: var(--s4)">{{ ui.csrf() }}
+  <label class="field"><span class="label">6-digit code</span><input class="input" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+  <button class="btn btn-primary btn-block" type="submit">Verify</button>
+</form>
+{% endif %}
+<form method="post" class="stack" style="margin-top: var(--s5)">{{ ui.csrf() }}
+  <label class="field"><span class="label">Work email</span><input class="input" type="email" name="email" placeholder="you@company.com" required></label>
+  <button class="btn btn-{{ 'secondary' if awaiting else 'primary' }} btn-block" type="submit">{{ 'Send a new code' if awaiting else 'Send code' }}</button>
+</form>
+{% endblock %}

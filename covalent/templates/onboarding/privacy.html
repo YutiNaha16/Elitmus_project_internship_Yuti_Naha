@@ -1,0 +1,21 @@
+{% extends "onboarding/_layout.html" %}
+{% block title %}Your privacy settings{% endblock %}
+{% block heading %}Your privacy settings{% endblock %}
+{% block body %}
+<p class="muted" style="margin: var(--s4) 0">The safest options are already on. Change anything you like.</p>
+<form method="post">
+  {{ ui.csrf() }}
+  <div class="list">
+    {{ ui.switch('hide_colleagues', 'Hide me from colleagues', 'People from your company and your college batch won’t see you.', me.hide_colleagues, 'building') }}
+    {{ ui.switch('blur_photos', 'Blur my photos until we match', 'People see your prompts first, photos after a match.', me.blur_photos, 'eye-off') }}
+    {{ ui.switch('verified_only', 'Only show me liveness-verified people', None, me.verified_only, 'shield') }}
+    {{ ui.switch('incognito', 'Incognito', 'Only people you like can see you. Plus feature.' if not me.is_plus else 'Only people you like can see you.', me.incognito, 'lock', disabled=not me.is_plus) }}
+  </div>
+  <div class="section-title">Who can send the first message?</div>
+  {{ ui.segmented('messages_first', [('me','Me only'),('either','Either'),('them','Them first')], me.messages_first) }}
+  <p class="hint" style="margin-top: var(--s2)">With “Me only”, nobody can message you until you start the chat.</p>
+  <div class="section-title">Your location</div>
+  <div class="panel row"><span style="color: var(--c-primary)">{{ ui.icon('pin') }}</span><span class="small grow">Others see a distance range like “5–15 km”, never your exact location.</span></div>
+  <div class="cta-bar"><button class="btn btn-primary btn-block" type="submit">{{ 'Save' if me.onboarded else "Finish and see today's picks" }}</button></div>
+</form>
+{% endblock %}

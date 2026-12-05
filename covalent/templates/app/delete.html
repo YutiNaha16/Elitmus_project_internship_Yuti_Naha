@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block appbar %}{{ ui.appbar('Delete your account', back=url_for('account.privacy')) }}{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="stack-lg">
+  <p>This removes your profile, likes, matches and chats straight away. It can't be undone.</p>
+  <ul class="check-list">
+    <li>{{ ui.icon('check') }}<span>Your profile disappears from everyone's picks immediately</span></li>
+    <li>{{ ui.icon('check') }}<span>Chats are deleted for both people</span></li>
+    <li>{{ ui.icon('check') }}<span>Reports about other people that you made stay, without your name</span></li>
+  </ul>
+  <p class="muted small">Want a break instead? <a href="{{ url_for('account.me') }}">Snooze your profile</a> to keep your matches.</p>
+  <form method="post" class="stack">
+    {{ ui.csrf() }}
+    <label class="field"><span class="label">Type DELETE to confirm</span><input class="input" name="confirm" autocomplete="off" required></label>
+    <button class="btn btn-danger btn-block" type="submit">{{ ui.icon('trash') }}Delete my account</button>
+  </form>
+</div>
+{% endblock %}

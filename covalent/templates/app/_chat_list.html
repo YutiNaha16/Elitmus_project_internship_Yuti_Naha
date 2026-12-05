@@ -1,0 +1,22 @@
+{# expects rows; optional active_mid #}
+<div class="list">
+  {% for r in rows %}
+  <a class="list-item" href="{{ url_for('chat.thread', mid=r.m.id) }}" {% if active_mid == r.m.id %}aria-current="true" style="background: var(--c-primary-soft)"{% endif %} {% if r.turn in ('closed','expired') %}style="opacity:.6"{% endif %}>
+    {{ ui.avatar(r.other) }}
+    <span class="grow" style="min-width:0">
+      <span class="row-between"><span class="label">{{ r.other.name }}</span><span class="hint">{{ (r.last.created_at if r.last else r.m.created_at)|ago }}</span></span>
+      <span class="desc" style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">
+        {% if r.last %}{{ 'You: ' if r.last.sender_id == me.id }}{{ r.last.body }}{% elif r.turn == 'yours' %}You matched. Your move.{% else %}You matched. {{ r.other.name }} will message first.{% endif %}
+      </span>
+      {% if r.turn == 'yours' and r.m.expires_at %}
+        {% set days = ((r.m.expires_at - r.m.created_at).days if not r.last else 7) %}
+        <span class="tag tag-intent" style="margin-top:4px">Your turn</span>
+      {% elif r.turn == 'expired' %}<span class="tag tag-warn" style="margin-top:4px">Expired</span>
+      {% elif r.turn == 'closed' %}<span class="tag tag-neutral" style="margin-top:4px">Closed kindly</span>{% endif %}
+    </span>
+    {% if r.unread %}<span class="badge" aria-label="{{ r.unread }} unread">{{ r.unread }}</span>{% endif %}
+  </a>
+  {% else %}
+  <div class="empty">{{ ui.icon('chat') }}<p class="muted">No chats yet. Like someone from today's picks to get started.</p></div>
+  {% endfor %}
+</div>

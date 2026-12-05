@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Chats{% endblock %}
+{% block appbar %}{{ ui.appbar('Chats') }}{% endblock %}
+{% block content %}
+<div class="segmented" style="margin-bottom: var(--s4)">
+  <a href="{{ url_for('chat.inbox') }}" {% if flt == 'all' %}aria-current="true"{% endif %}>All</a>
+  <a href="{{ url_for('chat.inbox', f='yours') }}" {% if flt == 'yours' %}aria-current="true"{% endif %}>Your turn</a>
+  <a href="{{ url_for('discover.likes_you') }}">Likes you{% if likes_count %} · {{ likes_count }}{% endif %}</a>
+</div>
+{% include "app/_chat_list.html" %}
+{% endblock %}
+{% block nav %}{{ ui.nav('chats', unread_count) }}{% endblock %}

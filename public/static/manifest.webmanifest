@@ -1,0 +1,10 @@
+{
+  "name": "Covalent",
+  "short_name": "Covalent",
+  "description": "Verified dating for early-career professionals",
+  "start_url": "/today",
+  "display": "standalone",
+  "background_color": "#F1F4F1",
+  "theme_color": "#0E5E57",
+  "icons": [{ "src": "/static/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

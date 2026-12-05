@@ -1,0 +1,58 @@
+{% extends "onboarding/_layout.html" %}
+{% block title %}About you{% endblock %}
+{% block heading %}About you{% endblock %}
+{% block body %}
+<form method="post" class="stack-lg" style="margin-top: var(--s4)" novalidate>
+  {{ ui.csrf() }}
+  <section class="stack">
+    <h3>Where do you live?</h3>
+    <p class="hint">Others only see a distance range, never your area or exact location.</p>
+    <label class="field"><span class="label">City</span>
+      <select class="select" id="city" name="city" required>
+        {% for c in areas %}<option value="{{ c }}" {% if (form.city or me.city or 'Hyderabad') == c %}selected{% endif %}>{{ c }}{% if c not in live %} (opening soon){% endif %}</option>{% endfor %}
+      </select></label>
+    <label class="field"><span class="label">Area</span>
+      <select class="select" id="area" name="area" required>
+        <option value="">Choose your area</option>
+        {% for c, list in areas.items() %}{% for a in list %}<option value="{{ a }}" data-city="{{ c }}" {% if form.area == a %}selected{% endif %}>{{ a }}</option>{% endfor %}{% endfor %}
+      </select></label>
+    {% if errors.area %}<div class="field-error">{{ errors.area }}</div>{% endif %}
+  </section>
+
+  <section class="stack">
+    <h3>You are</h3>
+    {{ ui.segmented('gender', [('woman','A woman'),('man','A man'),('nonbinary','Non-binary')], form.gender or me.gender) }}
+    <h3>You'd like to meet</h3>
+    <div class="chips">
+      {% for v, l in [('woman','Women'),('man','Men'),('nonbinary','Non-binary people')] %}
+        {{ ui.chip_input('checkbox', 'interested_in', v, l, v in (form.getlist('interested_in') if form else me.interested_in)) }}
+      {% endfor %}
+    </div>
+    {% if errors.interested_in %}<div class="field-error">{{ errors.interested_in }}</div>{% endif %}
+  </section>
+
+  <section class="stack">
+    <h3>Work</h3>
+    <label class="field"><span class="label">Job title <span class="hint">(optional)</span></span><input class="input" name="job_title" maxlength="80" value="{{ form.job_title or me.job_title or '' }}" placeholder="e.g. Software engineer"></label>
+    {% if errors.job_title %}<div class="field-error">{{ errors.job_title }}</div>{% endif %}
+    <label class="field"><span class="label">Company type</span>
+      <select class="select" name="company_type">{% for j in job_types %}<option {% if (form.company_type or me.company_type) == j %}selected{% endif %}>{{ j }}</option>{% endfor %}</select></label>
+    <p class="hint">We show the type of company, not its name, so colleagues can't search for you.</p>
+  </section>
+
+  <section class="stack">
+    <h3>Two prompts</h3>
+    <p class="hint">People can like a specific answer and start a conversation from it.</p>
+    {% for i in range(2) %}
+    <div class="card-flat stack">
+      <label class="field"><span class="label">Prompt {{ i + 1 }}</span>
+        <select class="select" name="q{{ i }}">{% for q in prompts %}<option {% if form['q' ~ i] == q or (not form and loop.index0 == i) %}selected{% endif %}>{{ q }}</option>{% endfor %}</select></label>
+      <label class="field"><span class="sr-only">Your answer</span><textarea class="textarea" name="a{{ i }}" maxlength="140" data-count="cnt{{ i }}" placeholder="Be specific — it makes starting a chat easy">{{ form['a' ~ i] or '' }}</textarea></label>
+      <div class="row-between"><span class="hint" id="cnt{{ i }}"></span></div>
+      {% if errors['a' ~ i] %}<div class="field-error">{{ errors['a' ~ i] }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  <div class="cta-bar"><button class="btn btn-primary btn-block" type="submit">Continue</button></div>
+</form>
+{% endblock %}

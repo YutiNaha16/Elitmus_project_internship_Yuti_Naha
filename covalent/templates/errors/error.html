@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block app_class %}no-sidebar{% endblock %}
+{% block content_class %}no-nav{% endblock %}
+{% block content %}
+<div class="empty stack-lg">
+  {{ ui.icon({404:'search',403:'lock',429:'clock'}.get(code, 'alert')) }}
+  <h1>{{ {404:"This page isn't here", 403:"You can't open this", 429:"Slow down a little", 400:"That didn't work"}.get(code, "Something went wrong") }}</h1>
+  <p class="muted">{{ message if message and 'The requested URL' not in message and 'The server could not' not in message else {404:"It may have been removed, or you don't have access to it.", 403:"This area needs different permissions."}.get(code, "Go back and try again.") }}</p>
+  <a class="btn btn-secondary btn-block" href="{{ url_for('auth.welcome') }}">Go to Covalent</a>
+</div>
+{% endblock %}
