@@ -6,6 +6,20 @@
   <meta name="theme-color" content="#0E5E57">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Covalent{% endblock %} · Covalent</title>
+  {% set site = 'https://' ~ request.host %}
+  <meta name="description" content="Covalent is a dating app where everyone is verified through eLitmus. Hidden from colleagues by default, free safety tools, fair prices. Live demo: tap a profile to explore.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Covalent">
+  <meta property="og:title" content="Covalent: dating where everyone is verified">
+  <meta property="og:description" content="For eLitmus 2020–23 early-career professionals. Hidden from colleagues, free safety tools, ₹249/month. Live demo: tap a profile to explore, no sign-up needed.">
+  <meta property="og:url" content="{{ site ~ request.path }}">
+  <meta property="og:image" content="{{ site }}/static/og-image.png">
+  <meta property="og:image:secure_url" content="{{ site }}/static/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Covalent: dating where everyone is verified">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
   <link rel="icon" href="{{ asset('icons/icon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ asset('css/covalent.css') }}">

@@ -19,8 +19,8 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
     db.init_app(app)
 
-    from .views import account, admin, auth, chat, dates, discover, onboarding, perks
-    for bp in (auth.bp, onboarding.bp, discover.bp, chat.bp, dates.bp, perks.bp, account.bp, admin.bp):
+    from .views import account, admin, auth, chat, cron, dates, discover, onboarding, perks
+    for bp in (auth.bp, onboarding.bp, discover.bp, chat.bp, dates.bp, perks.bp, account.bp, admin.bp, cron.bp):
         app.register_blueprint(bp)
 
     app.jinja_env.globals["csrf_token"] = csrf_token   # macros are imported without context

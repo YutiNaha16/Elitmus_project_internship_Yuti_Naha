@@ -39,5 +39,11 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/cron/reset-demo",
+      "schedule": "30 22 * * *"
+    }
   ]
 }

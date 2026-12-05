@@ -1,5 +1,14 @@
 # Covalent
 
+> ### Try the live demo
+> - **Website:** https://covalent-olive.vercel.app
+> - **Guide:** https://covalent-olive.vercel.app/guide.html (every screen explained, plus a 10-minute demo script)
+> - **How to get in (no sign-up needed):** open the website, click **Continue with eLitmus**, then tap **Use** next to any demo profile and click **Allow and continue**. Start with **Priya**.
+> - To test the login form instead, type eLitmus ID `E2200101` and password `covalent-demo`.
+> - To try another profile, tap **Switch profile** in the strip at the top of the page.
+>
+> All profiles are fictional, and the shared demo resets to its starting point every day at 4 am IST.
+
 Covalent is a verified dating app for early-career professionals from the eLitmus 2020–23 batches. It was built for the eLitmus "Start-up founder of a dating app" assignment.
 
 - **Stack:** Python 3.12 · Flask · SQLAlchemy · Jinja2 · Postgres (Neon) · plain CSS and JS. There's no front-end build step.
