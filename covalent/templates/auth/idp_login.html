@@ -4,7 +4,28 @@
 {% block content_class %}no-nav{% endblock %}
 {% block content %}
 <p class="demo-banner" style="border-radius: 12px; margin-top: var(--s4)">Simulated eLitmus sign-in for the demo. In production this page is on elitmus.com.</p>
-<div class="card stack-lg" style="margin-top: var(--s4)">
+
+<div class="card stack" style="margin-top: var(--s4)">
+  <h2>Pick a profile to explore</h2>
+  <p>You don't need a username or password. Tap <strong>Use</strong> next to a person below to enter the app as them, then tap <strong>Allow and continue</strong> on the next screen.</p>
+  <p class="hint">New to Covalent? Start with <strong>Priya</strong>: she has matches, a chat and a date invitation. Every profile is fictional.</p>
+</div>
+
+<div class="section-title">Demo profiles: tap one to enter</div>
+<div class="list">
+  {% for d in demo %}
+  <form method="post" action="{{ url_for('auth.idp_authorize') }}" class="list-item">
+    {{ ui.csrf() }}<input type="hidden" name="state" value="{{ state }}">
+    <input type="hidden" name="elitmus_id" value="{{ d.id }}"><input type="hidden" name="password" value="covalent-demo">
+    <span class="grow"><span class="label">{{ d.name }}</span> <span class="hint">{{ d.id }}</span><br><span class="desc">{{ d.note }}</span></span>
+    <button class="btn btn-secondary btn-sm" type="submit" aria-label="Use {{ d.name }}'s profile">Use</button>
+  </form>
+  {% endfor %}
+</div>
+<p class="hint" style="margin: var(--s2) var(--s1) 0"><a href="/guide.html#accounts">What can I try with each profile?</a></p>
+
+<div class="section-title">Or sign in with an eLitmus ID (not needed for the demo)</div>
+<div class="card stack-lg">
   <div class="row"><span class="avatar" style="--avatar:#24418C">e</span><div><h2>Sign in to eLitmus</h2><div class="hint">to continue to Covalent</div></div></div>
   <form method="post" class="stack" action="{{ url_for('auth.idp_authorize') }}">
     {{ ui.csrf() }}<input type="hidden" name="state" value="{{ state }}">
@@ -12,17 +33,6 @@
     <label class="field"><span class="label">Password</span><input class="input" type="password" name="password" required autocomplete="current-password"></label>
     <button class="btn btn-primary btn-block" type="submit">Sign in</button>
   </form>
-</div>
-
-<div class="section-title">Demo accounts (password: covalent-demo)</div>
-<div class="list">
-  {% for d in demo %}
-  <form method="post" action="{{ url_for('auth.idp_authorize') }}" class="list-item">
-    {{ ui.csrf() }}<input type="hidden" name="state" value="{{ state }}">
-    <input type="hidden" name="elitmus_id" value="{{ d.id }}"><input type="hidden" name="password" value="covalent-demo">
-    <span class="grow"><span class="label">{{ d.name }}</span> <span class="hint">{{ d.id }}</span><br><span class="desc">{{ d.note }}</span></span>
-    <button class="btn btn-secondary btn-sm" type="submit">Use</button>
-  </form>
-  {% endfor %}
+  <p class="hint">Every demo profile uses the password <code>covalent-demo</code>.</p>
 </div>
 {% endblock %}
