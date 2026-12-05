@@ -31,9 +31,13 @@
 {{ ui.flashes() }}
 <div class="app {% block app_class %}{% endblock %}">
   {% if me and config.SEED_DEMO %}
-  <div class="demo-switch">
-    <span>Demo · signed in as <strong>{{ me.name }}</strong></span>
-    <form method="post" action="{{ url_for('auth.logout') }}">{{ ui.csrf() }}<button type="submit">Switch profile</button></form>
+  <div class="demo-switch" role="region" aria-label="Demo profile">
+    <span class="who">
+      <span class="mini-avatar" style="--avatar: {{ me.avatar_color }}" aria-hidden="true">{{ me.first_initial }}</span>
+      <span class="name"><span class="lbl">Exploring as </span><strong>{{ me.name }}</strong></span>
+      <span class="tag">Demo</span>
+    </span>
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ ui.csrf() }}<button type="submit">{{ ui.icon('users') }}<span>Switch profile</span></button></form>
   </div>
   {% endif %}
   {% block appbar %}{% endblock %}

@@ -33,4 +33,22 @@
   <p class="hint center">Your dating profile is never shared with recruiters or employers.</p>
   <p class="demo-banner" style="border-radius: 12px">Demo build: eLitmus sign-in is simulated and every profile is fictional.</p>
 </div>
+{% if show_intro %}
+<dialog open class="intro" aria-labelledby="intro-title">
+  <div class="intro-card">
+    <div>
+      <div class="intro-kicker">Welcome to the live demo</div>
+      <h2 id="intro-title">Explore Covalent in 3 taps</h2>
+    </div>
+    <ol class="intro-steps">
+      <li><span class="n">1</span><div><strong>Continue with eLitmus</strong><small>The green button on this page.</small></div></li>
+      <li><span class="n">2</span><div><strong>Tap Use next to a profile</strong><small>No username or password needed. Start with Priya.</small></div></li>
+      <li><span class="n">3</span><div><strong>Allow and continue</strong><small>You're in. Tap Switch profile at the top to try someone else.</small></div></li>
+    </ol>
+    <a class="btn btn-primary btn-block" href="/guide.html#accounts" target="_blank" rel="noopener">Open the demo guide</a>
+    <form method="dialog"><button class="btn btn-secondary btn-block" type="submit">Got it, let me explore</button></form>
+    <p class="hint center">Every profile is fictional. The demo resets every day.</p>
+  </div>
+</dialog>
+{% endif %}
 {% endblock %}

@@ -33,3 +33,11 @@ def test_cron_reset_restores_demo(app, client, monkeypatch):
     with app.app_context():
         assert User.query.count() == before
         assert User.query.filter(User.name == "Rakshit").first().status != "banned"
+
+
+def test_intro_card_shows_once(client):
+    first = client.get("/")
+    assert 'class="intro"' in first.text and "Open the demo guide" in first.text
+    second = client.get("/")
+    assert 'class="intro"' not in second.text
+    assert "Continue with eLitmus" in second.text

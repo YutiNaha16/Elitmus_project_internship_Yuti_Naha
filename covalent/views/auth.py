@@ -1,7 +1,7 @@
 """Welcome, mock eLitmus IdP, OIDC-style callback, logout."""
 import secrets
 
-from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, g, make_response, redirect, render_template, request, session, url_for
 
 from ..extensions import db
 from ..models import RateLimit, User, utcnow
@@ -15,7 +15,12 @@ bp = Blueprint("auth", __name__)
 def welcome():
     if g.user:
         return redirect(url_for("discover.today") if g.user.onboarded else url_for("onboarding.resume"))
-    return render_template("auth/welcome.html")
+    show_intro = not request.cookies.get("cv_intro_seen")
+    resp = make_response(render_template("auth/welcome.html", show_intro=show_intro))
+    if show_intro:   # first visit only: show the "how the demo works" card once
+        resp.set_cookie("cv_intro_seen", "1", max_age=60 * 60 * 24 * 365, httponly=True, samesite="Lax",
+                        secure=current_app.config.get("SESSION_COOKIE_SECURE", False))
+    return resp
 
 
 @bp.get("/sw.js")
